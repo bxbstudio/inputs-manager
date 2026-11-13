@@ -1,7 +1,7 @@
 # Inputs-Manager
 A comprehensive, high-performance input management system for Unity built on the New Input System.
 
-**Version:** 1.1.19
+**Version:** 1.1.20
 
 ## Features
 - **High Performance**: Leverages C# Jobs System & Burst compilation for optimal speed
@@ -74,6 +74,8 @@ Requires Git on your machine ([Unity Documentation](https://docs.unity3d.com/Man
 - Input System: 1.7.0 or newer
 
 ## Release Notes
+- 1.1.20
+	- Fixed `InvalidOperationException` ("Cannot query value of control ... before 'Gamepad' has been added to system") when a gamepad is unplugged, replaced or re-created at runtime, or when entering Play Mode with domain reload disabled
 - 1.1.19
 	- Upgraded `Utilities` package to `1.1.14`
 	- The Inputs Manager data file is now saved as JSON instead of BinaryFormatter; legacy data files are migrated automatically in the Unity Editor

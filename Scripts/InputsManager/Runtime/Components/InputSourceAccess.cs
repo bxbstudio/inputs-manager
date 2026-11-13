@@ -465,7 +465,7 @@ namespace Utilities.Inputs.Components
 				{
 					ButtonControl buttonControl = input.gamepadPositiveMainControls[gamepadIndex];
 
-					if (buttonControl != null)
+					if (buttonControl != null && buttonControl.device.added)
 					{
 						positiveMainValue = buttonControl.value;
 						positiveMainPress = buttonControl.isPressed;
@@ -478,7 +478,7 @@ namespace Utilities.Inputs.Components
 				{
 					ButtonControl buttonControl = input.gamepadNegativeMainControls[gamepadIndex];
 
-					if (buttonControl != null)
+					if (buttonControl != null && buttonControl.device.added)
 					{
 						negativeMainValue = buttonControl.value;
 						negativeMainPress = buttonControl.isPressed;
@@ -494,7 +494,7 @@ namespace Utilities.Inputs.Components
 				{
 					ButtonControl buttonControl = input.gamepadPositiveAltControls[gamepadIndex];
 
-					if (buttonControl != null)
+					if (buttonControl != null && buttonControl.device.added)
 					{
 						positiveAltValue = buttonControl.value;
 						positiveAltPress = buttonControl.isPressed;
@@ -507,7 +507,7 @@ namespace Utilities.Inputs.Components
 				{
 					ButtonControl buttonControl = input.gamepadNegativeAltControls[gamepadIndex];
 
-					if (buttonControl != null)
+					if (buttonControl != null && buttonControl.device.added)
 					{
 						negativeAltValue = buttonControl.value;
 						negativeAltPress = buttonControl.isPressed;

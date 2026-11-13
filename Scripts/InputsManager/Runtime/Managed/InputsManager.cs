@@ -2972,6 +2972,10 @@ namespace Utilities.Inputs
 				throw new Exception("The `Start` method can only be called during Play mode.");
 
 			newGamepadsCount = gamepadsCount = Gamepad.all.Count;
+			// Refresh the device cache even when the count is unchanged: devices may have been replaced
+			// (re-created/swapped gamepads, or a new Play session with domain reload disabled).
+			gamepads = Gamepad.all.ToArray();
+			gamepadNames = null;
 			lastDefaultInputSource = gamepadsCount > 0 ? inputSourcePriority : InputSource.Keyboard;
 
 			LoadData();
@@ -3029,6 +3033,24 @@ namespace Utilities.Inputs
 			started = true;
 		}
 		/// <summary>
+		/// Checks whether the cached gamepads no longer match the devices currently known to the Input System,
+		/// e.g. when a gamepad was removed and another one added within the same frame (same count).
+		/// </summary>
+		/// <returns>True if any cached gamepad was replaced or removed, false otherwise.</returns>
+		private static bool GamepadsChanged()
+		{
+			ReadOnlyArray<Gamepad> allGamepads = Gamepad.all;
+
+			if (gamepads == null || gamepads.Length != allGamepads.Count)
+				return true;
+
+			for (int i = 0; i < gamepads.Length; i++)
+				if (gamepads[i] != allGamepads[i] || !gamepads[i].added)
+					return true;
+
+			return false;
+		}
+		/// <summary>
 		/// Updates the InputsManager system for the current frame.
 		/// This method must be called every frame to process input states and detect changes.
 		/// It handles gamepad connection/disconnection, updates mouse state, refreshes input controls,
@@ -3046,7 +3068,7 @@ namespace Utilities.Inputs
 
 			newGamepadsCount = Gamepad.all.Count;
 
-			if (gamepadsCount != newGamepadsCount)
+			if (gamepadsCount != newGamepadsCount || GamepadsChanged())
 			{
 				Start();
 

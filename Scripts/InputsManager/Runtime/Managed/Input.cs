@@ -472,18 +472,40 @@ namespace Utilities.Inputs
 
 			for (int i = 0; i < InputsManager.GamepadsCount; i++)
 			{
-				if (GamepadPositiveMainBindable && gamepadPositiveMainControls[i] == null)
-					gamepadPositiveMainControls[i] = InputUtilities.GamepadBindingToButtonControl(InputsManager.Gamepads[i], Main.GamepadPositive);
+				Gamepad gamepad = InputsManager.Gamepads[i];
 
-				if (GamepadNegativeMainBindable && gamepadNegativeMainControls[i] == null)
-					gamepadNegativeMainControls[i] = InputUtilities.GamepadBindingToButtonControl(InputsManager.Gamepads[i], Main.GamepadNegative);
+				// Cached controls may belong to a removed or replaced device (gamepad unplugged/re-created, or
+				// statics kept across Play sessions with domain reload disabled); reading those throws.
+				if (!GamepadPositiveMainBindable)
+					gamepadPositiveMainControls[i] = null;
+				else if (!IsGamepadControlValid(gamepadPositiveMainControls[i], gamepad))
+					gamepadPositiveMainControls[i] = InputUtilities.GamepadBindingToButtonControl(gamepad, Main.GamepadPositive);
 
-				if (GamepadPositiveAltBindable && gamepadPositiveAltControls[i] == null)
-					gamepadPositiveAltControls[i] = InputUtilities.GamepadBindingToButtonControl(InputsManager.Gamepads[i], Alt.GamepadPositive);
+				if (!GamepadNegativeMainBindable)
+					gamepadNegativeMainControls[i] = null;
+				else if (!IsGamepadControlValid(gamepadNegativeMainControls[i], gamepad))
+					gamepadNegativeMainControls[i] = InputUtilities.GamepadBindingToButtonControl(gamepad, Main.GamepadNegative);
 
-				if (GamepadNegativeAltBindable && gamepadNegativeAltControls[i] == null)
-					gamepadNegativeAltControls[i] = InputUtilities.GamepadBindingToButtonControl(InputsManager.Gamepads[i], Alt.GamepadNegative);
+				if (!GamepadPositiveAltBindable)
+					gamepadPositiveAltControls[i] = null;
+				else if (!IsGamepadControlValid(gamepadPositiveAltControls[i], gamepad))
+					gamepadPositiveAltControls[i] = InputUtilities.GamepadBindingToButtonControl(gamepad, Alt.GamepadPositive);
+
+				if (!GamepadNegativeAltBindable)
+					gamepadNegativeAltControls[i] = null;
+				else if (!IsGamepadControlValid(gamepadNegativeAltControls[i], gamepad))
+					gamepadNegativeAltControls[i] = InputUtilities.GamepadBindingToButtonControl(gamepad, Alt.GamepadNegative);
 			}
+		}
+		/// <summary>
+		/// Checks whether a cached gamepad control still belongs to the given gamepad and that device is still added to the Input System.
+		/// </summary>
+		/// <param name="control">The cached button control.</param>
+		/// <param name="gamepad">The gamepad currently at the control's index.</param>
+		/// <returns>True if the control can be read safely and targets the expected gamepad, false otherwise.</returns>
+		private static bool IsGamepadControlValid(ButtonControl control, Gamepad gamepad)
+		{
+			return control != null && control.device == gamepad && control.device.added;
 		}
 		/// <summary>
 		/// Optimizes the input configuration by ensuring Main bindings are populated before Alt bindings,
